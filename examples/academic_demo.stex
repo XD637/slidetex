@@ -1,0 +1,116 @@
+# ============================================================
+#  SlideLang — Academic Theme Showcase
+#  LaTeX-inspired clean academic presentation
+#
+#  Compile:  slidelang compile examples/academic_demo.stex -o academic.pptx
+#  Preview:  slidelang preview examples/academic_demo.stex
+# ============================================================
+
+$institute: MIT CSAIL
+$author:    A. Researcher, B. Collaborator
+$conf:      ICML 2025
+
+# ── Slide 1 — Title ─────────────────────────────────────────
+@slide theme=academic
+
+@title
+  Efficient Transformers via
+  Sparse Correlated Attention
+
+@subtitle
+  $author · $institute · $conf
+
+@notes
+  30-minute talk. Aim for 20 min content + 10 min Q&A.
+
+---
+
+# ── Slide 2 — Motivation ────────────────────────────────────
+@slide theme=academic
+
+@title
+  Motivation
+
+@body
+  Standard self-attention scales as O(n²) in sequence length.
+
+  This makes processing long documents (>16k tokens) prohibitively
+  expensive on commodity hardware.
+
+  We propose Sparse Correlated Attention (SCA):
+  - Linear complexity in sequence length
+  - Preserves global context through correlated sampling
+  - 2× throughput improvement on A100 GPUs
+
+@notes
+  Keep it concise. Assume the audience knows transformers.
+
+---
+
+# ── Slide 3 — Method ────────────────────────────────────────
+@slide theme=academic
+
+@title
+  Sparse Correlated Attention
+
+@body font-size=16
+  Given query Q, key K, value V ∈ ℝ^(n×d):
+
+  1. Partition tokens into correlated blocks B₁, B₂, …, Bₖ
+     via learned locality-sensitive hashing (LSH)
+
+  2. Compute full attention within each block:
+        Aᵢ = softmax(QᵢKᵢᵀ / √d) · Vᵢ
+
+  3. Cross-block context via a shared compressed summary token
+        Ã  = softmax(Q·Ĉᵀ / √d) · V̂
+
+  4. Output: O = concat(A₁…Aₖ) + λ·Ã
+
+@notes
+  Walk through each step slowly. The LSH partition is the novel bit.
+
+---
+
+# ── Slide 4 — Results ───────────────────────────────────────
+@slide theme=academic
+
+@title
+  Experimental Results
+
+@body font-size=16
+  Evaluated on Long Range Arena (LRA) benchmark:
+
+  Method            Accuracy    Throughput    Memory
+  ──────────────────────────────────────────────────
+  Full Attention    85.3%       1.0×          O(n²)
+  Longformer        82.7%       3.1×          O(n·w)
+  BigBird           83.1%       4.2×          O(n)
+  SCA (ours)        84.8%       6.8×          O(n)
+
+  SCA recovers 99% of full-attention accuracy at 6.8× speed.
+
+@notes
+  Highlight: we beat BigBird in both accuracy AND throughput.
+
+---
+
+# ── Slide 5 — Conclusion ────────────────────────────────────
+@slide theme=academic
+
+@title
+  Conclusion
+
+@body
+  We presented Sparse Correlated Attention (SCA):
+
+  - Linear complexity with near-full-attention quality
+  - Proven on 5 long-document benchmarks
+  - Code and models released at github.com/csail/sca
+
+  Future work:
+  - Cross-modal attention (vision + language)
+  - Hardware-aware sparse patterns for H100
+
+@notes
+  End strong. Reiterate the key contribution in one sentence.

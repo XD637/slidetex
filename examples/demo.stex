@@ -1,0 +1,98 @@
+# ============================================================
+#  SlideLang Demo Deck
+#  File: examples/demo.stex
+#  Compile:  slidelang compile examples/demo.stex -o demo.pptx
+#  Preview:  slidelang preview examples/demo.stex
+# ============================================================
+
+# ── Global Variables (CSS-like) ──────────────────────────────
+$primary:    #3498db
+$accent:     #e74c3c
+$dark:       #1a1a2e
+$light:      #f0f4f8
+$text_light: #ffffff
+$text_dark:  #2c3e50
+$muted:      #95a5a6
+
+# ────────────────────────────────────────────────────────────
+#  SLIDE 1 — Title Slide
+# ────────────────────────────────────────────────────────────
+@slide theme=dark bg=$dark
+
+@title color=$primary font-size=52 bold=true align=center
+  SlideLang
+
+@subtitle color=$text_light font-size=26 align=center
+  Write slides like code.
+  Compile to PowerPoint — just like pdflatex.
+
+@shape type=rect x=4.5 y=5.8 w=4.33 h=0.08 fill=$primary border=$primary
+
+@body color=$muted font-size=14 align=center y=6.1 h=0.7
+  github.com/you/slidelang  ·  v0.1.0
+
+@notes
+  Welcome everyone. SlideLang is a markup compiler for presentations.
+  Think of it like LaTeX, but for PowerPoint.
+
+---
+
+# ────────────────────────────────────────────────────────────
+#  SLIDE 2 — Features
+# ────────────────────────────────────────────────────────────
+@slide theme=light bg=$light
+
+@title color=$text_dark font-size=38 bold=true align=left x=0.6 y=0.4 w=12 h=1.2
+  Why SlideLang?
+
+@body color=$text_dark font-size=20 x=0.6 y=1.8 w=7 h=4.8 align=left
+  - Write slides in plain text (.stex / .slide)
+  - CSS-like variables for consistent branding
+  - @title, @subtitle, @body for text blocks
+  - @image for pictures, @shape for graphics
+  - @notes for speaker notes
+  - Compile to .pptx with one command
+  - Live HTML preview in the browser
+
+@shape type=rect x=8.5 y=1.6 w=4.2 h=5.2 fill=$primary border=$primary
+
+@body color=$text_light font-size=15 x=8.6 y=1.8 w=3.8 h=4.8 align=left
+  slidelang compile
+    deck.stex
+    -o deck.pptx
+
+  slidelang preview
+    deck.stex
+    --port 5000
+
+@shape type=oval x=9.8 y=5.0 w=1.6 h=1.6 fill=$accent border=$text_light
+
+@notes
+  SlideLang targets developers and academics who live in their editors.
+  The workflow mirrors pdflatex — edit, compile, review.
+
+---
+
+# ────────────────────────────────────────────────────────────
+#  SLIDE 3 — Thank You / Call to Action
+# ────────────────────────────────────────────────────────────
+@slide bg=$dark
+
+@shape type=rect x=0.0 y=0.0 w=13.333 h=7.5 fill=#0d0d1a border=#0d0d1a
+
+@title color=$primary font-size=48 bold=true align=center y=1.8
+  Get Started in 30 Seconds
+
+@body color=$text_light font-size=20 align=center y=3.2 h=1.2
+  pip install slidelang
+
+@shape type=rect x=3.5 y=4.4 w=6.33 h=1.4 fill=$primary border=$primary
+
+@body color=$text_light font-size=20 align=center y=4.55 h=1.0
+  slidelang compile demo.stex
+
+@body color=$muted font-size=13 align=center y=6.2 h=0.7
+  Made with ♥ using python-pptx · MIT License
+
+@notes
+  Thank you! Star us on GitHub and open an issue for feature requests.
