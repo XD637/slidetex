@@ -96,8 +96,15 @@ def _set_gradient_fill(shape, c1: str, c2: str, angle: float = 0.0) -> None:
         if el is not None:
             spPr.remove(el)
 
-    # Insert gradient at position 1 (after xfrm)
-    spPr.insert(1, grad_el)
+    # CRITICAL: fill must appear AFTER <a:prstGeom>/<a:custGeom> in spPr.
+    # Inserting at hardcoded index 1 places it BEFORE prstGeom → invalid OOXML
+    # → PowerPoint reports the file as corrupt.
+    geom = spPr.find(qn("a:prstGeom")) or spPr.find(qn("a:custGeom"))
+    if geom is not None:
+        idx = list(spPr).index(geom)
+        spPr.insert(idx + 1, grad_el)   # directly after geometry element
+    else:
+        spPr.append(grad_el)
 
 
 def _set_solid_fill(shape, hex_color: str) -> None:
@@ -126,8 +133,15 @@ def _apply_theme_decor(slide, theme: dict) -> None:
             Inches(spec["x"]), Inches(spec["y"]),
             Inches(spec["w"]), Inches(spec["h"]),
         )
-        shape.line.fill.background()  # no border
 
+        # Set fill FIRST (gradient or solid) — prstGeom must exist before fill
+        fill2 = spec.get("fill2")
+        if fill2:
+            _set_gradient_fill(shape, spec["fill"], fill2, spec.get("angle", 0.0))
+        else:
+            _set_solid_fill(shape, spec["fill"])
+
+        # Set border AFTER fill
         if spec.get("border"):
             rgb = _rgb(spec["border"])
             if rgb:
@@ -135,12 +149,6 @@ def _apply_theme_decor(slide, theme: dict) -> None:
                 shape.line.width = Pt(1)
         else:
             shape.line.fill.background()
-
-        fill2 = spec.get("fill2")
-        if fill2:
-            _set_gradient_fill(shape, spec["fill"], fill2, spec.get("angle", 0.0))
-        else:
-            _set_solid_fill(shape, spec["fill"])
 
         # Push behind content: move element to position 2 in the spTree
         sp_tree = slide.shapes._spTree
