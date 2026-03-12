@@ -63,14 +63,18 @@ def _build_style(attrs: dict[str, str]) -> StyleDict:
         bold=_bool(attrs.get("bold", "false")),
         italic=_bool(attrs.get("italic", "false")),
         underline=_bool(attrs.get("underline", "false")),
-        align=attrs.get("align", "left"),
+        align=attrs.get("align"),
+        bg=attrs.get("bg"),
+        radius=_float(attrs.get("radius", ""), None) if "radius" in attrs else None,
+        shadow=_bool(attrs.get("shadow", "false")),
         x=_float(attrs.get("x", ""), None) if "x" in attrs else None,
         y=_float(attrs.get("y", ""), None) if "y" in attrs else None,
         w=_float(attrs.get("w", ""), None) if "w" in attrs else None,
         h=_float(attrs.get("h", ""), None) if "h" in attrs else None,
         extra={k: v for k, v in attrs.items()
                if k not in {"font-size", "color", "bold", "italic",
-                            "underline", "align", "x", "y", "w", "h"}},
+                            "underline", "align", "x", "y", "w", "h",
+                            "bg", "radius", "shadow"}},
     )
 
 
@@ -144,6 +148,8 @@ class Parser:
             fill=attrs.get("fill"),
             border=attrs.get("border"),
             opacity=_float(attrs.get("opacity", "1.0")),
+            shadow=_bool(attrs.get("shadow", "false")),
+            radius=_float(attrs.get("radius", ""), None) if "radius" in attrs else None,
         )
 
     def _parse_notes_block(self) -> NotesBlock:

@@ -1,18 +1,18 @@
 # ============================================================
 #  SlideLang — Nova Theme Showcase
-#  A sleek dark tech/SaaS deck
+#  A sleek dark tech/SaaS deck using modern card UI
 #
 #  Compile:  slidelang compile examples/nova_demo.stex -o nova.pptx
-#  Preview:  slidelang preview examples/nova_demo.stex
 # ============================================================
 
 $company:  Antigravity Labs
 $product:  Nexus Platform
-$accent:   #60a5fa
-$version:  v2.4
+$accent:   #3b82f6
 
 # ── Slide 1 — Hero ──────────────────────────────────────────
 @slide theme=nova
+
+@shape type=circle x=10 y=1.5 w=3 h=3 fill=$accent shadow=true opacity=0.8
 
 @title
   The Future of
@@ -22,7 +22,7 @@ $version:  v2.4
   Built for engineers who move fast and break ceilings.
 
 @notes
-  Open with the pain — most infra tools are built for ops teams, not developers.
+  Open with the pain — most infra tools look like Excel from 2004.
 
 ---
 
@@ -38,17 +38,16 @@ $version:  v2.4
   - No single pane of glass for observability
   - Security configs drift silently under load
 
-@shape type=rect x=9.2 y=1.8 w=3.7 h=4.5 fill=#0d1a3a border=#3b82f6
-
-@body color=#60a5fa font-size=16 x=9.3 y=2.0 w=3.5 h=4.0 align=center
+@body color=#ffffff font-size=18 x=8.8 y=1.8 w=4.0 h=4.2 align=center bg=#1e293b radius=0.2 shadow=true
+  
   73%
-
+  
   of teams report
   infra as their #1
   engineering bottleneck
 
 @notes
-  Cite the 2024 State of DevOps report. Emphasize the 73% stat.
+  Cite the 2024 State of DevOps report. The card helps draw focus.
 
 ---
 
@@ -64,7 +63,7 @@ $version:  v2.4
   - Built-in policy engine — security by default
   - Real-time observability dashboard
 
-@shape type=oval x=10.8 y=4.8 w=2.0 h=2.0 fill=#3b82f6 border=#8b5cf6
+@shape type=rect x=9.0 y=2.0 w=3.5 h=3.8 bg=#1e293b radius=0.4 shadow=true
 
 @notes
   Demo the live environment here if possible.
@@ -77,29 +76,26 @@ $version:  v2.4
 @title font-size=38
   Early Traction
 
-@shape type=rect x=0.55 y=2.0 w=3.7 h=2.8 fill=#0d1a3a border=#3b82f6
-@body color=#60a5fa font-size=36 bold=true x=0.6 y=2.1 w=3.5 h=1.2 align=center
+@body color=#3b82f6 font-size=40 bold=true x=0.55 y=2.2 w=3.7 h=2.6 align=center bg=#0f172a radius=0.15 shadow=true
+  
   240+
-
-@body color=#94a3b8 font-size=14 x=0.6 y=3.2 w=3.5 h=0.8 align=center
+  
   Enterprise customers
 
-@shape type=rect x=4.8 y=2.0 w=3.7 h=2.8 fill=#0d1a3a border=#8b5cf6
-@body color=#f472b6 font-size=36 bold=true x=4.85 y=2.1 w=3.5 h=1.2 align=center
+@body color=#f472b6 font-size=40 bold=true x=4.8 y=2.2 w=3.7 h=2.6 align=center bg=#0f172a radius=0.15 shadow=true
+  
   $12M
-
-@body color=#94a3b8 font-size=14 x=4.85 y=3.2 w=3.5 h=0.8 align=center
+  
   ARR — growing 18% MoM
 
-@shape type=rect x=9.1 y=2.0 w=3.7 h=2.8 fill=#0d1a3a border=#60a5fa
-@body color=#60a5fa font-size=36 bold=true x=9.15 y=2.1 w=3.5 h=1.2 align=center
+@body color=#60a5fa font-size=40 bold=true x=9.1 y=2.2 w=3.7 h=2.6 align=center bg=#0f172a radius=0.15 shadow=true
+  
   99.99%
-
-@body color=#94a3b8 font-size=14 x=9.15 y=3.2 w=3.5 h=0.8 align=center
+  
   Platform uptime SLA
 
 @notes
-  Numbers are as of Q1 2025. Update before the meeting.
+  Look at those gorgeous floating cards.
 
 ---
 
@@ -112,7 +108,6 @@ $version:  v2.4
 
 @subtitle align=center
   Start your free trial at nexus.io
-  or talk to us at founders@nexus.io
 
 @notes
-  Leave plenty of time for Q&A. Have pricing slide ready if asked.
+  Leave plenty of time for Q&A.

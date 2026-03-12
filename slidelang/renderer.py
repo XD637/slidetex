@@ -99,7 +99,9 @@ def _set_gradient_fill(shape, c1: str, c2: str, angle: float = 0.0) -> None:
     # CRITICAL: fill must appear AFTER <a:prstGeom>/<a:custGeom> in spPr.
     # Inserting at hardcoded index 1 places it BEFORE prstGeom → invalid OOXML
     # → PowerPoint reports the file as corrupt.
-    geom = spPr.find(qn("a:prstGeom")) or spPr.find(qn("a:custGeom"))
+    geom = spPr.find(qn("a:prstGeom"))
+    if geom is None:
+        geom = spPr.find(qn("a:custGeom"))
     if geom is not None:
         idx = list(spPr).index(geom)
         spPr.insert(idx + 1, grad_el)   # directly after geometry element
@@ -112,6 +114,34 @@ def _set_solid_fill(shape, hex_color: str) -> None:
     if rgb:
         shape.fill.solid()
         shape.fill.fore_color.rgb = rgb
+
+
+def _apply_shadow(shape) -> None:
+    """Apply a subtle modern drop shadow via raw DrawingML."""
+    sp = shape._element
+    spPr = sp.find(qn("p:spPr"))
+    if spPr is None:
+        return
+
+    # Create effect list with outer shadow
+    # color: black 30% opacity (alpha=30000), blur=10pt, dist=4pt, dir=90deg
+    ns = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+    xml = (
+        f'<a:effectLst {ns}>'
+        f'<a:outerShdw blurRad="127000" dist="50800" dir="5400000" algn="b" rotWithShape="0">'
+        f'<a:srgbClr val="000000"><a:alpha val="20000"/></a:srgbClr>'
+        f'</a:outerShdw>'
+        f'</a:effectLst>'
+    )
+    effect_el = parse_xml(xml)
+    
+    # Needs to append after fill/geom elements
+    # Remove existing effectLst if any
+    existing = spPr.find(qn("a:effectLst"))
+    if existing is not None:
+        spPr.remove(existing)
+    
+    spPr.append(effect_el)
 
 
 # ── Theme decoration ─────────────────────────────────────────────────────────
@@ -181,6 +211,9 @@ def _resolve(style: StyleDict, kind: str, theme: dict) -> dict:
         "y":         style.y         if style.y         is not None else ty,
         "w":         style.w         if style.w         is not None else tw,
         "h":         style.h         if style.h         is not None else th,
+        "bg":        style.bg,
+        "radius":    style.radius,
+        "shadow":    style.shadow,
         "font_size": style.font_size if style.font_size is not None else tsize,
         "font":      tfont,
         "align":     style.align     if style.align      is not None else talign,
@@ -196,12 +229,39 @@ def _resolve(style: StyleDict, kind: str, theme: dict) -> dict:
 def _render_text_block(slide, block: TextBlock, theme: dict) -> None:
     r = _resolve(block.style, block.kind, theme)
 
-    txBox = slide.shapes.add_textbox(
-        Inches(r["x"]), Inches(r["y"]),
-        Inches(r["w"]), Inches(r["h"]),
-    )
+    if r["bg"] or r["radius"] or r["shadow"]:
+        # Render as a rich shape (card)
+        mso = 5 if r["radius"] else 1  # 5 = ROUNDED_RECTANGLE, 1 = RECTANGLE
+        txBox = slide.shapes.add_shape(
+            mso,
+            Inches(r["x"]), Inches(r["y"]),
+            Inches(r["w"]), Inches(r["h"]),
+        )
+        txBox.line.fill.background()  # no border by default
+        
+        if r["bg"]:
+            _set_solid_fill(txBox, r["bg"])
+        else:
+            txBox.fill.background()
+            
+        if r["shadow"]:
+            _apply_shadow(txBox)
+    else:
+        # Standard transparent textbox
+        txBox = slide.shapes.add_textbox(
+            Inches(r["x"]), Inches(r["y"]),
+            Inches(r["w"]), Inches(r["h"]),
+        )
+        
     tf = txBox.text_frame
     tf.word_wrap = True
+    
+    # If it's a card, add internal padding (margins)
+    if r["bg"]:
+        tf.margin_left = Inches(0.4)
+        tf.margin_top = Inches(0.4)
+        tf.margin_right = Inches(0.4)
+        tf.margin_bottom = Inches(0.4)
 
     color = _rgb(r["color"])
     font_size_pt = r["font_size"]
@@ -294,6 +354,9 @@ def _render_shape_block(slide, block: ShapeBlock, theme: dict) -> None:
             shape.line.width = Pt(1.5)
     else:
         shape.line.fill.background()
+        
+    if block.shadow:
+        _apply_shadow(shape)
 
 
 # ── Notes block renderer ─────────────────────────────────────────────────────

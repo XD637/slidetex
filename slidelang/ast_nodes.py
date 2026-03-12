@@ -24,10 +24,13 @@ class StyleDict:
     italic: bool = False
     underline: bool = False
     align: Optional[str] = None          # left | center | right | None (theme default)
-    x: Optional[float] = None           # inches
-    y: Optional[float] = None           # inches
-    w: Optional[float] = None           # inches
-    h: Optional[float] = None           # inches
+    bg: Optional[str] = None             # background fill for the block (card style)
+    radius: Optional[float] = None       # border radius for shapes/cards
+    shadow: bool = False                 # drop shadow effect
+    x: Optional[float] = None            # inches
+    y: Optional[float] = None            # inches
+    w: Optional[float] = None            # inches
+    h: Optional[float] = None            # inches
     extra: dict[str, str] = field(default_factory=dict)
 
 
@@ -60,6 +63,8 @@ class ShapeBlock:
     fill: Optional[str] = None
     border: Optional[str] = None
     opacity: float = 1.0
+    shadow: bool = False
+    radius: Optional[float] = None
 
 
 @dataclass
